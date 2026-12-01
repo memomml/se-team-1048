@@ -1,11 +1,18 @@
 # Rotten Potatoes (310-2205 วิศวกรรมซอฟต์แวร์ 2/2569)
 
+![ci](https://github.com/memomml/se-team-1048/actions/workflows/ci.yml/badge.svg)
+
+## Product Vision
+
+- **For** moviegoers and catalog curators
+- **Who** want to discover family-appropriate movies quickly with community reviews and maintain accurate movie metadata
+- **The** Rotten Potatoes Community Movie Catalog
+- **Is** a web-based movie catalog and review application
+- **That** lets moviegoers filter/search movies and post 1–5 potato reviews while curators manage movies and import metadata from TMDb API
+- **Unlike** static movie lists with only bare age ratings and manual data entry
+- **Our product** combines community reviews, rating filters, and external TMDb metadata import without requiring sensitive personal data
+
 Template repository for Lab L1 (310-2205 Software Engineering, semester 2/2569).
-
-![ci](https://github.com/<you>/<repo>/actions/workflows/ci.yml/badge.svg)
-
-แก้ `<you>/<repo>` ในบรรทัดบนเป็นชื่อ GitHub และชื่อ repository ของคุณ
-(Replace `<you>/<repo>` above with your GitHub user and repository name.)
 
 ## เริ่มที่นี่ (Start here)
 
