@@ -1,0 +1,44 @@
+# Product Backlog Review
+
+## 1. Line-by-Line Review Table
+
+| บรรทัดในร่าง (`product-draft.md`) | ปัญหา | ตัดสิน |
+| --- | --- | --- |
+| 25: `Sad: When no movie matches, return HTTP 404 JSON error.` | ตอบ open question แทนลูกค้า และใช้รายละเอียดเทคนิค (HTTP 404 JSON) แทนสิ่งที่ผู้ใช้เห็น | **แก้**: ถาม customer proxy แล้วแสดงข้อความ `"No movies found"` |
+| 27-31: `### Draft Story 3: Register moviegoer profile with OAuth` | ลูกค้าไม่ต้องการ login หรือเก็บข้อมูลส่วนตัวเกินจำเป็น (ขัดกับ Constraint ใน intent) | **ตัด**: เปลี่ยนเป็นสร้าง/ระบุตัวตน `Moviegoer` ด้วยชื่อแสดงผลและอีเมลเท่านั้น |
+| 39: `Sad: Submitting an empty comment or duplicate review overwrites the old review silently.` | ตอบ open question แทนลูกค้าว่าจะให้ทับรีวิวเดิมเงียบ ๆ | **แก้**: ถาม customer proxy แล้วกำหนดให้ไม่อนุญาตให้รีวิวซ้ำ และแสดงข้อความแจ้งเตือน |
+| 57: `Sad: If TMDb API is unreachable, block movie creation completely.` | ขัดกับ Constraint ใน intent ที่ต้องทำงานได้เมื่อระบบภายนอกล่ม | **แก้**: ให้ Curator กรอกข้อมูลหนังเองได้แม้ TMDb API ใช้งานไม่ได้ |
+| 58: `Performance: Import must finish in 1 database query.` | วัดจากโค้ด/DB query ไม่ใช่สิ่งที่ผู้ใช้เห็น (ไม่ Measurable) | **ตัด** |
+| 12-19, 41-52: `Browse and filter`, `View movie details`, `Curator adds or edits` | ตรงตาม intent มีบทบาทและ sad path ชัดเจน | **เก็บ** |
+
+## 2. Customer Proxy Confirmation
+Customer proxy ยืนยันครบทั้ง 6 เรื่อง และตอบคำถามเปิดดังนี้:
+- **รีวิวซ้ำ**: ผู้ชม 1 คน (`Moviegoer`) เขียนรีวิวต่อหนัง 1 เรื่องได้ 1 ครั้ง หากส่งซ้ำให้แจ้งเตือน `"You have already reviewed this movie"`
+- **ค้นหาไม่เจอ**: แสดงรายการว่างพร้อมข้อความ `"No movies found"`
+- **TMDb API ล่ม**: แสดงข้อความแจ้งเตือนและอนุญาตให้ Curator กรอกข้อมูลเองได้ตามปกติ
+
+## 3. Coverage Check (Slide 25)
+- **3 Entities**: `Movie`, `Moviegoer`, `Review`
+- **2 User Roles**: `Moviegoer`, `Curator`
+- **1 External Integration**: `TMDb API`
+
+## 4. Confirmed Product Backlog (Ordered by Customer Value)
+
+1. **Story 1 (2 pts): Browse and filter movies by rating** — Role: `Moviegoer`, Entity: `Movie`
+   - Happy: Selecting a rating shows only movies with that rating.
+   - Sad: When no movie has that rating, display `"No movies with this rating"`.
+2. **Story 2 (2 pts): Search movies by title** — Role: `Moviegoer`, Entity: `Movie`
+   - Happy: Entering a partial title displays matching movies.
+   - Sad: When no movie matches, display `"No movies found"`.
+3. **Story 3 (2 pts): View movie details and community reviews** — Role: `Moviegoer`, Entities: `Movie`, `Review`
+   - Happy: Opening a movie displays metadata, average score, and reviews.
+   - Sad: When a movie has no reviews, display `"No reviews yet"`.
+4. **Story 4 (3 pts): Post a movie review and score** — Role: `Moviegoer`, Entities: `Moviegoer`, `Movie`, `Review`
+   - Happy: Submitting a valid Moviegoer (name, email), score (1–5), and comment saves the review.
+   - Sad: Submitting an invalid email, out-of-range score, or duplicate review for the same movie shows a clear error message and does not save.
+5. **Story 5 (3 pts): Curator adds or edits a movie** — Role: `Curator`, Entity: `Movie`
+   - Happy: Curator adds or updates a movie with valid title, rating, description, and release date.
+   - Sad: Blank title, unknown rating, or release year before 1930 is rejected with a validation message.
+6. **Story 6 (5 pts): Curator imports movie metadata from TMDb API** — Role: `Curator`, Entity: `Movie`, External: `TMDb API`
+   - Happy: Curator searches TMDb by title and pre-fills movie metadata before saving.
+   - Sad: When TMDb API is unavailable or returns no match, show a warning and allow manual entry.
