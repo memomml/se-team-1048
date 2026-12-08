@@ -49,14 +49,14 @@ Customer proxy ยืนยันครบทั้ง 6 เรื่อง แ�
 
 | บรรทัดในร่าง | ปัญหา | ตัดสิน |
 | --- | --- | --- |
-| Draft story 6a (#8): Curator searches TMDb by title | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
-| Draft story 6b (#9): Curator fills the movie form from a TMDb result | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
-| Draft story 7 (#10): Curator removes a movie | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
-| Draft story 8 (#11): Moviegoer edits their own review | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
-| Draft story 9 (#12): Moviegoer deletes their own review | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
-| Draft story 10 (#13): Sort movies by average potato score | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
-| Draft story 11 (#14): Moviegoer sees all reviews they have written | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
-| Draft story 12 (#15): Show the review count on the movie list | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+| Draft story 6a (#8): Curator searches TMDb by title | ตรงตาม intent แตกมาจาก #6 (5 pts) เหลือ 3 pts มี sad path ครบทั้งไม่พบผลและ TMDb ล่มโดยยังกรอกเองได้ | **เก็บ** (อยู่ Icebox รอ customer proxy ยืนยัน) |
+| Draft story 6b (#9): Curator fills the movie form from a TMDb result | Sad path ยังไม่ระบุกรณีข้อมูลจาก TMDb ออกฉายก่อนปี 1930 หรือไม่มี rating | **แก้**: เพิ่มให้ใช้กฎ validation เดียวกับ Story #5 ก่อนบันทึก แล้วเก็บใน Icebox |
+| Draft story 7 (#10): Curator removes a movie | ยังมีคำถามเปิดว่าถ้าหนังมีรีวิวแล้วจะลบรีวิวตามไปด้วยหรือห้ามลบ | **เก็บ (รอยืนยัน)**: อยู่ Icebox และถาม customer proxy ตามคำถามด้านล่าง |
+| Draft story 8 (#11): Moviegoer edits their own review | ระบบไม่มี login ตาม intent การตรวจสิทธิ์ด้วยอีเมลต้องไม่แสดงอีเมลบนหน้าเว็บ | **เก็บ**: อยู่ Icebox และย้ำ constraint ไม่แสดงอีเมลผู้รีวิวบนหน้าเว็บ |
+| Draft story 9 (#12): Moviegoer deletes their own review | ยังไม่ระบุว่าหลังลบรีวิวสุดท้าย หน้าหนังต้องกลับไปแสดง `"No reviews yet"` ให้ตรงกับ Story #3 | **แก้**: เพิ่มเงื่อนไขให้สอดคล้องกับ Story #3 เมื่อไม่มีรีวิวเหลือ แล้วเก็บใน Icebox |
+| Draft story 10 (#13): Sort movies by average potato score | มีคำถามเปิดเรื่องหนังที่ไม่มีรีวิว และยังไม่กำหนด tie-breaker เมื่อคะแนนเฉลี่ยเท่ากัน | **แก้**: ถาม customer proxy เรื่องหนังไม่มีรีวิว และกำหนดเรียงตามชื่อเรื่องเมื่อคะแนนเท่ากัน |
+| Draft story 11 (#14): Moviegoer sees all reviews they have written | ตรงตาม intent มี sad path ครบ แต่ต้องระวังไม่แสดงอีเมลใน URL | **เก็บ**: อยู่ Icebox และรับอีเมลผ่านฟอร์มโดยไม่เปิดเผยอีเมลผู้ใช้อื่น |
+| Draft story 12 (#15): Show the review count on the movie list | ผ่าน SMART (1 pt) และมี sad path `0 reviews` แต่ควรระบุเอกพจน์ `1 review` ด้วย | **แก้**: ระบุ `1 review` สำหรับกรณีมี 1 รีวิว แล้วเก็บใน Icebox |
 
 คำถามที่ต้องถาม customer proxy ก่อนยืนยัน:
 - Draft 7: ลบหนังที่มีรีวิวแล้ว ให้ลบรีวิวด้วย หรือห้ามลบ
