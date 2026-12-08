@@ -24,7 +24,7 @@ Velocity It-0: **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่
 - **Intent:** `docs/intent/product.md` เขียนจากการสัมภาษณ์ customer proxy และ commit ก่อนร่างใด ๆ (`b214f75`) ตามขั้น inception และ elicitation ใน [1] §7.1–7.3
 - **Backlog:** story 14 ข้อ (#1–#6, #8–#15) แบบ Connextra มี Sad paths และ label `points:1/2/3/5` ครอบคลุม entity 3 ตัว (Movie, Moviegoer, Review), บทบาท 2 แบบ (Moviegoer, Curator) และระบบภายนอก 1 ระบบ (TMDb API) · #6 (5 points) แยกเป็น #8 (3) และ #9 (2) · customer proxy ยืนยัน #1–#6 แล้ว (1 ธ.ค. 2569) ข้อ #8–#15 อยู่ Icebox จนกว่าจะยืนยัน
 - **Feature ที่เขียวใน CI:** `movie_filter.feature`, `movie_search.feature`, `movie_reviews.feature` แต่ละไฟล์มี happy 1 และ sad 1 scenario บน class โดเมน Java ธรรมดา (`Movie`, `MovieCatalog`, `Moviegoer`, `Review`) รูปแบบ scenario ตาม [3]
-- **Lo-Fi storyboard:** `docs/lofi/` (#4 เขียนรีวิว, #8 ค้นหาหนังใน TMDb, #2 ค้นหาตามชื่อ)
+- **Lo-Fi storyboard:** `docs/lofi/` (`story-1-filter-rating.jpg` #1 กรองหนังตามเรตติ้ง, `story-4-post-review.jpg` #4 เขียนรีวิว, `story-5-curator-add-movie.jpg` #5 ผู้ดูแลเพิ่ม/แก้ไขหนัง)
 - **ความเสี่ยง:** ตารางด้านล่างทำตามแบบ risk table ใน [1] §26.4.1 (โอกาส × ผลกระทบ แล้วกำหนด mitigation)
 - **Story และ BDD:** การเขียน story, ตรวจ SMART และ Lo-Fi storyboard ตาม [2]
 
@@ -32,14 +32,14 @@ Velocity It-0: **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่
 
 | # | ความเสี่ยง | โอกาส | ผลกระทบ | Mitigation | ผู้รับผิดชอบ |
 |---|---|---|---|---|---|
-| 1 | TMDb API ล่ม เปลี่ยนเงื่อนไข หรือต้องใช้ API key | M | M | story ของ TMDb ทุกข้อมี sad path ให้กรอกเอง, เก็บ key นอก repo, ทดสอบด้วย stub | <ใคร> |
-| 2 | customer proxy ไม่ว่างยืนยัน story ทันรอบ | M | H | นัดยืนยันล่วงหน้า บันทึก `Confirmed by:` ทุกครั้ง ข้อที่ยังไม่ยืนยันอยู่ Icebox | <ใคร> |
-| 3 | สมาชิกยังใหม่กับ Java 25 / Spring Boot / Cucumber | H | M | pair programming สลับ driver, ทุก PR ต้องมีอีกคน review | <ใคร> |
-| 4 | merge conflict หรือ CI แดงใกล้เส้นตาย | M | H | branch ต่อ story, PR เล็ก, merge เมื่อ CI เขียวเท่านั้น | <ใคร> |
-| 5 | ใช้ AI เขียนโค้ด test หรือ step definition ผิดกติกา | M | H | AI ร่างได้แค่ story และรายการ test case, บันทึกใน `docs/ai/`, review ถามว่า "ใครเขียนบรรทัดนี้" | <ใคร> |
-| 6 | เก็บข้อมูลส่วนตัวเกินจำเป็น (อีเมลผู้รีวิว) | L | M | เก็บแค่ชื่อแสดงผลและอีเมลตาม intent, ไม่แสดงอีเมลบนหน้าเว็บ | <ใคร> |
+| 1 | TMDb API ล่ม เปลี่ยนเงื่อนไข หรือต้องใช้ API key | M | M | story ของ TMDb ทุกข้อมี sad path ให้กรอกเอง, เก็บ key นอก repo, ทดสอบด้วย stub | Kong19565 |
+| 2 | customer proxy ไม่ว่างยืนยัน story ทันรอบ | M | H | นัดยืนยันล่วงหน้า บันทึก `Confirmed by:` ทุกครั้ง ข้อที่ยังไม่ยืนยันอยู่ Icebox | memomml |
+| 3 | สมาชิกยังใหม่กับ Java 25 / Spring Boot / Cucumber | H | M | pair programming สลับ driver, ทุก PR ต้องมีอีกคน review | Pongkarm |
+| 4 | merge conflict หรือ CI แดงใกล้เส้นตาย | M | H | branch ต่อ story, PR เล็ก, merge เมื่อ CI เขียวเท่านั้น | Fujimoto301 |
+| 5 | ใช้ AI เขียนโค้ด test หรือ step definition ผิดกติกา | M | H | AI ร่างได้แค่ story และรายการ test case, บันทึกใน `docs/ai/`, review ถามว่า "ใครเขียนบรรทัดนี้" | memomml, Fujimoto301 |
+| 6 | เก็บข้อมูลส่วนตัวเกินจำเป็น (อีเมลผู้รีวิว) | L | M | เก็บแค่ชื่อแสดงผลและอีเมลตาม intent, ไม่แสดงอีเมลบนหน้าเว็บ | Kong19565, Pongkarm |
 
-ความเสี่ยงอันดับหนึ่ง: <ทีมเลือก> เพราะ <เหตุผล>
+ความเสี่ยงอันดับหนึ่ง: ข้อ 4 (merge conflict หรือ CI แดงใกล้เส้นตาย) เพราะทีมมี 4 คนทำงานขนานกันบน repo เดียว หากไม่แยก branch ต่อ story และไม่ตรวจ CI ก่อน merge จะทำให้ main พังและกระทบการส่งงานตามกำหนด
 
 ## การใช้ AI
 
