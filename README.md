@@ -22,7 +22,7 @@ Velocity It-0: **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่
 ## สรุปงาน Iteration 0
 
 - **Intent:** `docs/intent/product.md` เขียนจากการสัมภาษณ์ customer proxy และ commit ก่อนร่างใด ๆ (`b214f75`) ตามขั้น inception และ elicitation ใน [1] §7.1–7.3
-- **Backlog:** story 14 ข้อ (#1–#6, #8–#15) แบบ Connextra มี Sad paths และ label `points:1/2/3/5` ครอบคลุม entity 3 ตัว (Movie, Moviegoer, Review), บทบาท 2 แบบ (Moviegoer, Curator) และระบบภายนอก 1 ระบบ (TMDb API) · #6 (5 points) แยกเป็น #8 (3) และ #9 (2) · customer proxy ยืนยัน #1–#6 แล้ว (1 ธ.ค. 2569) ข้อ #8–#15 อยู่ Icebox จนกว่าจะยืนยัน
+- **Backlog:** story 13 ข้อ (#1–#5, #8–#15) แบบ Connextra มี Sad paths และ label `points:1/2/3/5` ครอบคลุม entity 3 ตัว (Movie, Moviegoer, Review), บทบาท 2 แบบ (Moviegoer, Curator) และระบบภายนอก 1 ระบบ (TMDb API) · #6 (5 points) แยกเป็น #8 (3) และ #9 (2) แล้วปิด #6 จึงไม่มีข้อใดเกิน 3 points · customer proxy ยืนยัน #1–#6 แล้ว (1 ธ.ค. 2569) ข้อ #8–#15 อยู่ Icebox จนกว่าจะยืนยัน · ทีมตรวจร่าง #8–#15 ทุกแถวใน `docs/ai/backlog-review.md` หัวข้อ 5 แล้วแก้ #9, #12, #13, #15 ตามที่ตัดสิน
 - **Feature ที่เขียวใน CI:** `movie_filter.feature`, `movie_search.feature`, `movie_reviews.feature` แต่ละไฟล์มี happy 1 และ sad 1 scenario บน class โดเมน Java ธรรมดา (`Movie`, `MovieCatalog`, `Moviegoer`, `Review`) รูปแบบ scenario ตาม [3]
 - **Lo-Fi storyboard:** `docs/lofi/` (`story-1-filter-rating.jpg` #1 กรองหนังตามเรตติ้ง, `story-4-post-review.jpg` #4 เขียนรีวิว, `story-5-curator-add-movie.jpg` #5 ผู้ดูแลเพิ่ม/แก้ไขหนัง)
 - **ความเสี่ยง:** ตารางด้านล่างทำตามแบบ risk table ใน [1] §26.4.1 (โอกาส × ผลกระทบ แล้วกำหนด mitigation)
