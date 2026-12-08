@@ -42,3 +42,22 @@ Customer proxy ยืนยันครบทั้ง 6 เรื่อง แ�
 6. **Story 6 (5 pts): Curator imports movie metadata from TMDb API** — Role: `Curator`, Entity: `Movie`, External: `TMDb API`
    - Happy: Curator searches TMDb by title and pre-fills movie metadata before saving.
    - Sad: When TMDb API is unavailable or returns no match, show a warning and allow manual entry.
+
+## 5. Review of backlog draft 2 (`backlog-draft-2.md`, stories 6a-12)
+
+ทีมตรวจทุกแถวเอง แล้วเติมสองคอลัมน์ขวา (ผู้ช่วยไม่ได้เติมให้)
+
+| บรรทัดในร่าง | ปัญหา | ตัดสิน |
+| --- | --- | --- |
+| Draft story 6a (#8): Curator searches TMDb by title | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+| Draft story 6b (#9): Curator fills the movie form from a TMDb result | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+| Draft story 7 (#10): Curator removes a movie | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+| Draft story 8 (#11): Moviegoer edits their own review | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+| Draft story 9 (#12): Moviegoer deletes their own review | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+| Draft story 10 (#13): Sort movies by average potato score | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+| Draft story 11 (#14): Moviegoer sees all reviews they have written | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+| Draft story 12 (#15): Show the review count on the movie list | <ปัญหาที่ทีมเห็น หรือ "-"> | <แก้ / ตัด / เก็บ> |
+
+คำถามที่ต้องถาม customer proxy ก่อนยืนยัน:
+- Draft 7: ลบหนังที่มีรีวิวแล้ว ให้ลบรีวิวด้วย หรือห้ามลบ
+- Draft 10: หนังที่ยังไม่มีรีวิว ไว้ท้ายสุด หรือแสดง `No score yet`
