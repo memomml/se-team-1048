@@ -14,15 +14,17 @@
 
 ## Board
 
-Project board (GitHub Projects): <ลิงก์ board ของทีม> · Iteration ปัจจุบัน: **It-0**
-Stage: Icebox → Backlog → In progress → Review → Accepted
+Project board (GitHub Projects): https://github.com/users/memomml/projects/1 · Iteration ปัจจุบัน: **It-0**
+Stage: Icebox → Backlog → Started → Finished → Delivered → Accepted
+
+Velocity It-0: **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่าน PR #7)
 
 ## สรุปงาน Iteration 0
 
 - **Intent:** `docs/intent/product.md` เขียนจากการสัมภาษณ์ customer proxy และ commit ก่อนร่างใด ๆ (`b214f75`) ตามขั้น inception และ elicitation ใน [1] §7.1–7.3
 - **Backlog:** story 14 ข้อ (#1–#6, #8–#15) แบบ Connextra มี Sad paths และ label `points:1/2/3/5` ครอบคลุม entity 3 ตัว (Movie, Moviegoer, Review), บทบาท 2 แบบ (Moviegoer, Curator) และระบบภายนอก 1 ระบบ (TMDb API) · #6 (5 points) แยกเป็น #8 (3) และ #9 (2) · customer proxy ยืนยัน #1–#6 แล้ว (1 ธ.ค. 2569) ข้อ #8–#15 อยู่ Icebox จนกว่าจะยืนยัน
 - **Feature ที่เขียวใน CI:** `movie_filter.feature`, `movie_search.feature`, `movie_reviews.feature` แต่ละไฟล์มี happy 1 และ sad 1 scenario บน class โดเมน Java ธรรมดา (`Movie`, `MovieCatalog`, `Moviegoer`, `Review`) รูปแบบ scenario ตาม [3]
-- **Lo-Fi storyboard:** `docs/lofi/` (#4 เขียนรีวิว, #6 ดึงข้อมูลจาก TMDb, #2 ค้นหาตามชื่อ)
+- **Lo-Fi storyboard:** `docs/lofi/` (#4 เขียนรีวิว, #8 ค้นหาหนังใน TMDb, #2 ค้นหาตามชื่อ)
 - **ความเสี่ยง:** ตารางด้านล่างทำตามแบบ risk table ใน [1] §26.4.1 (โอกาส × ผลกระทบ แล้วกำหนด mitigation)
 - **Story และ BDD:** การเขียน story, ตรวจ SMART และ Lo-Fi storyboard ตาม [2]
 
