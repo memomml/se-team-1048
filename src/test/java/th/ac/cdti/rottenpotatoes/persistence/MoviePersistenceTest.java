@@ -3,12 +3,12 @@ package th.ac.cdti.rottenpotatoes.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import jakarta.persistence.PersistenceException;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.dao.DataIntegrityViolationException;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
 import th.ac.cdti.rottenpotatoes.domain.Moviegoer;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
@@ -82,6 +82,6 @@ class MoviePersistenceTest {
     assertThatThrownBy(() -> {
       movies.save(alien);
       em.flush();
-    }).isInstanceOf(PersistenceException.class);
+    }).isInstanceOf(DataIntegrityViolationException.class);
   }
 }
