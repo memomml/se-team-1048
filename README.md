@@ -55,6 +55,40 @@ Velocity It-0: **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่
 2. A. Fox and D. Patterson, *Engineering Software as a Service: An Agile Approach Using Cloud Computing*, 2nd ed. Strawberry Canyon LLC, ch. "Requirements: Behavior-Driven Design and User Stories".
 3. Cucumber, "Gherkin Reference," cucumber.io/docs/gherkin/reference.
 
+## Definition of Done (Iteration 1)
+
+ทุก Story ที่จะย้ายเข้า **Accepted** ใน Iteration 1 ต้องผ่านครบทุกข้อ:
+
+1. **Acceptance test (BDD):** มีไฟล์ `.feature` (Gherkin) ครอบคลุมอย่างน้อย happy path 1 และ sad path 1 และรันเขียวใน CI
+2. **Persistence & Migration:** ข้อมูลหลักเก็บผ่าน JPA entity ที่มีความสัมพันธ์ (เช่น `MovieEntity` 1:N `ReviewEntity`) และจัดการ schema ด้วย Flyway migration (`V1__...`, `V2__...`) โดยเปิด `ddl-auto=validate`
+3. **Environment & Secrets:** มี `compose.yaml` (PostgreSQL 17) และ `.env.example` สำหรับตั้งค่าบนเครื่องใหม่ และต้องไม่ commit ไฟล์ `.env` (อยู่ใน `.gitignore`)
+4. **Quality Gates:** `./mvnw -B verify` เขียวทั้งบนเครื่องและ GitHub Actions CI (รวม Testcontainers PostgreSQL, JaCoCo coverage ≥ 60%, และ 0 Checkstyle violations บนไฟล์ที่เพิ่ม/แก้ไข)
+5. **Code Review:** เปิด Pull Request จาก branch ต่อ story และได้รับการ review/approve จากสมาชิกในทีมอย่างน้อย 1 คนก่อน merge เข้า `main`
+
+## วิธีรันจาก clone ใหม่ (Run from a clean clone)
+
+ต้องมี **JDK 25** (`java -version`) และ **Docker Desktop / Docker Engine** (สำหรับฐานข้อมูล PostgreSQL)
+
+```bash
+# 1. Clone repo และสร้างไฟล์ตั้งค่าจากตัวอย่าง (ห้าม commit .env)
+git clone https://github.com/memomml/se-team-1048.git
+cd se-team-1048
+cp .env.example .env
+
+# 2. รันฐานข้อมูล PostgreSQL 17 ด้วย Docker Compose
+docker compose up -d
+
+# 3. Build, รัน test ทั้งหมด (รวม Flyway + JPA + Testcontainers), JaCoCo และ Checkstyle
+./mvnw -B verify      # macOS / Linux
+mvnw.cmd -B verify    # Windows
+
+# 4. รันแอป Spring Boot (เชื่อมต่อ PostgreSQL ตามค่าใน .env / application.properties)
+./mvnw spring-boot:run      # macOS / Linux
+mvnw.cmd spring-boot:run    # Windows
+```
+
+> หมายเหตุ: หากรัน `./mvnw -B verify` บนเครื่องที่ไม่มี Docker จะรัน unit/Cucumber/H2 `@DataJpaTest` ผ่านทั้งหมด และข้าม `PostgresContainerTest` อัตโนมัติ (`disabledWithoutDocker = true`) โดย GitHub Actions CI จะรัน `PostgresContainerTest` กับ PostgreSQL 17 จริงทุกครั้งที่ push/PR
+
 ## วิธี build
 
 How to build. Requires JDK 25 (check with `java -version`).
@@ -69,14 +103,18 @@ mvnw.cmd -B verify    # Windows
 Project structure.
 
 ```
-.devcontainer/devcontainer.json   ตั้งค่า Dev Container / Codespaces (JDK 25)
-.github/workflows/ci.yml          CI: build + test + coverage ทุกครั้งที่ push
-.mvn/wrapper/, mvnw, mvnw.cmd     Maven Wrapper (ไม่ต้องติดตั้ง Maven เอง)
-docs/L1.md                        lab passport ของ L1 ที่ต้องกรอก
-docs/AI_LOG.md                    บันทึกการใช้ AI
-pom.xml                           ไฟล์ build: Java 25, Spring Boot 4.1.2, JaCoCo, Checkstyle
-src/main/java/.../Greeting.java   class ตัวอย่างให้ build เขียวตั้งแต่วันแรก
-src/test/java/.../GreetingTest.java  test ตัวอย่าง (JUnit 6 + AssertJ)
+.devcontainer/devcontainer.json          ตั้งค่า Dev Container / Codespaces (JDK 25)
+.github/workflows/ci.yml                 CI: build + test + coverage + Testcontainers ทุกครั้งที่ push
+.mvn/wrapper/, mvnw, mvnw.cmd            Maven Wrapper (ไม่ต้องติดตั้ง Maven เอง)
+compose.yaml                             PostgreSQL 17 สำหรับพัฒนาบนเครื่อง
+.env.example                             ตัวอย่าง environment variables (คัดลอกเป็น .env, ห้าม commit)
+docs/                                    intent, backlog review, lo-fi storyboards, AI logs
+pom.xml                                  ไฟล์ build: Java 25, Spring Boot 4.1.2, JPA, Flyway, JaCoCo, Checkstyle
+src/main/java/.../domain/                class โดเมน (Movie, MovieCatalog, Moviegoer, Review)
+src/main/java/.../persistence/           JPA entities (MovieEntity, ReviewEntity) และ MovieRepository
+src/main/resources/db/migration/         Flyway SQL migrations (V1__create_movies.sql, V2__add_reviews.sql)
+src/test/java/.../persistence/           @DataJpaTest (H2) และ PostgresContainerTest (PostgreSQL 17)
+src/test/resources/features/             Gherkin feature files (Cucumber BDD)
 ```
 
 ## ที่มาของเครื่องมือ
