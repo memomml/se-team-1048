@@ -51,7 +51,7 @@ Stage: Icebox → Backlog → Started → Finished → Delivered → Accepted
 - Story ที่ผู้ช่วยร่างมีบรรทัด `Drafted by: assistant` ใน Issue
 - โครงตารางความเสี่ยงและหัวข้อ README ผู้ช่วยเสนอ ทีมเลือกและแก้เอง
 - step definitions, class โดเมน และ test ใน It-0 สมาชิกเขียนเองทั้งหมด (ผู้ช่วยไม่ร่างโค้ด)
-- **Iteration 1 (Story #5):** ใช้ผู้ช่วย AI **จัดลำดับขั้นตอนการทำงานให้** (วางลำดับการต่อยอด Story #5 บนฐาน PR #23, การทดสอบ และการอัปเดตเอกสาร) และช่วยร่างโครงโค้ด Story #5, Thymeleaf templates, REST API/Swagger UI และชุดทดสอบ โดยบันทึกทั้งหมดใน `docs/AI_LOG.md` และตรวจยืนยันด้วย `mvnw -B verify` + live H2 smoke test ก่อนอัปเดต PR #24
+- **Iteration 1 (Story #5):** ใช้ผู้ช่วย AI **จัดลำดับขั้นตอนการทำงานให้** และร่างโค้ด/templates/API/tests ของ Story #5 จาก Acceptance Criteria ใน Issue #5 ที่เขียนไว้ก่อน ตรวจยืนยันด้วย `mvnw -B clean verify` (50 tests, JaCoCo 91.5%, 0 Checkstyle), live H2 smoke test, CI และ peer review ใน PR #24 โดยตัดร่างส่วนที่ซ้ำกับ PR #23 ออกและปรับให้ต่อยอดบนฐาน PR #23 (รายละเอียดสิ่งที่เก็บ/แก้/ตัดออกบันทึกใน `docs/AI_LOG.md`)
 
 ## อ้างอิง
 
