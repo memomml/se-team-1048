@@ -1,13 +1,17 @@
 package th.ac.cdti.rottenpotatoes.service;
 
 import java.util.List;
+import java.util.OptionalDouble;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
+import th.ac.cdti.rottenpotatoes.domain.Moviegoer;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.MovieEntity;
 import th.ac.cdti.rottenpotatoes.persistence.MovieRepository;
+import th.ac.cdti.rottenpotatoes.persistence.ReviewEntity;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
+import th.ac.cdti.rottenpotatoes.persistence.StoredReview;
 
 /** Application service for listing, searching, adding, editing, and removing movies. */
 @Service
@@ -68,11 +72,42 @@ public class MovieService {
     repository.delete(findEntity(id));
   }
 
+  /** Lists reviews for a movie without exposing reviewer emails. */
+  public List<StoredReview> reviewsFor(long movieId) {
+    return findEntity(movieId).getReviews().stream().map(MovieService::toStoredReview).toList();
+  }
+
+  /** Returns the average potato score for a movie, or empty when it has no reviews. */
+  public OptionalDouble averageScore(long movieId) {
+    return findEntity(movieId).getReviews().stream().mapToInt(ReviewEntity::getPotatoes).average();
+  }
+
+  /** Adds a review to a movie, rejecting duplicate reviews by the same email. */
+  @Transactional
+  public StoredReview addReview(long movieId, Moviegoer author, int potatoes, String comment) {
+    MovieEntity entity = findEntity(movieId);
+    boolean alreadyReviewed = entity.getReviews().stream()
+        .anyMatch(r -> r.getAuthorEmail().equalsIgnoreCase(author.email()));
+    if (alreadyReviewed) {
+      throw new DuplicateReviewException();
+    }
+    ReviewEntity review = new ReviewEntity(author, potatoes, comment);
+    entity.addReview(review);
+    repository.save(entity);
+    return toStoredReview(review);
+  }
+
   private MovieEntity findEntity(long id) {
     return repository.findById(id).orElseThrow(() -> new MovieNotFoundException(id));
   }
 
   private static StoredMovie toStored(MovieEntity entity) {
     return new StoredMovie(entity.getId(), entity.toDomain());
+  }
+
+  private static StoredReview toStoredReview(ReviewEntity entity) {
+    long reviewId = entity.getId() == null ? 0L : entity.getId();
+    return new StoredReview(reviewId, entity.getAuthorName(), entity.getPotatoes(),
+        entity.getComment());
   }
 }
