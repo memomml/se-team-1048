@@ -15,7 +15,23 @@ public final class MovieCatalog {
 
   /** Creates a catalog from an initial list of movies. */
   public MovieCatalog(List<Movie> movies) {
-    this.movies = List.copyOf(movies);
+    this.movies = new ArrayList<>(movies);
+  }
+
+  /** Adds a movie to the catalog. */
+  public void addMovie(Movie movie) {
+    movies.add(movie);
+  }
+
+  /** Replaces an existing movie matching {@code existingTitle} (case-insensitive). */
+  public void updateMovie(String existingTitle, Movie updated) {
+    for (int i = 0; i < movies.size(); i++) {
+      if (movies.get(i).title().equalsIgnoreCase(existingTitle)) {
+        movies.set(i, updated);
+        return;
+      }
+    }
+    throw new IllegalArgumentException("movie not found: " + existingTitle);
   }
 
   /** Returns movies matching the given rating, sorted by title. */

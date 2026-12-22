@@ -15,7 +15,7 @@ import th.ac.cdti.rottenpotatoes.domain.Moviegoer;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.domain.Review;
 
-/** Step definitions for Issues 1-3: filter, search, and movie reviews. */
+/** Step definitions for filter, search, movie reviews, and curator movie CRUD. */
 public class MovieSteps {
 
   private final List<Movie> movies = new ArrayList<>();
@@ -24,6 +24,7 @@ public class MovieSteps {
   private List<Review> shownReviews = List.of();
   private OptionalDouble averageScore = OptionalDouble.empty();
   private String statusMessage = "";
+  private String errorMessage = "";
 
   /** Adds a movie to the catalog. */
   @Given("a movie {string} rated {string} released in {int} is in the catalog")
@@ -107,5 +108,70 @@ public class MovieSteps {
   @Then("I should see no reviews")
   public void shouldSeeNoReviews() {
     assertThat(shownReviews).isEmpty();
+  }
+
+  /** Adds a valid movie as a curator. */
+  @When(
+      "the curator adds a movie {string} rated {string} released in {int} "
+          + "with description {string}")
+  public void curatorAddsMovie(String title, String label, int year, String description) {
+    MovieCatalog catalog = new MovieCatalog(movies);
+    Movie movie = new Movie(title, Rating.fromLabel(label), description, LocalDate.of(year, 1, 1));
+    catalog.addMovie(movie);
+    syncMovies(catalog);
+    statusMessage = "Movie saved!";
+    errorMessage = "";
+  }
+
+  /** Edits an existing movie as a curator. */
+  @When(
+      "the curator edits {string} to {string} rated {string} released in {int} "
+          + "with description {string}")
+  public void curatorEditsMovie(
+      String existingTitle, String newTitle, String label, int year, String description) {
+    MovieCatalog catalog = new MovieCatalog(movies);
+    Movie updated =
+        new Movie(newTitle, Rating.fromLabel(label), description, LocalDate.of(year, 1, 1));
+    catalog.updateMovie(existingTitle, updated);
+    syncMovies(catalog);
+    statusMessage = "Movie saved!";
+    errorMessage = "";
+  }
+
+  /** Attempts to add a movie and captures any validation error message. */
+  @When("the curator tries to add a movie {string} rated {string} released in {int}")
+  public void curatorTriesToAddMovie(String title, String label, int year) {
+    try {
+      curatorAddsMovie(title, label, year, "");
+    } catch (IllegalArgumentException ex) {
+      errorMessage = ex.getMessage();
+      statusMessage = "";
+    }
+  }
+
+  /** Asserts that the catalog contains a movie with matching title, rating, and year. */
+  @Then("the catalog should contain {string} rated {string} released in {int}")
+  public void catalogShouldContain(String title, String label, int year) {
+    MovieCatalog catalog = new MovieCatalog(movies);
+    Movie found = catalog.findByTitle(title).orElseThrow();
+    assertThat(found.rating()).isEqualTo(Rating.fromLabel(label));
+    assertThat(found.releaseDate().getYear()).isEqualTo(year);
+  }
+
+  /** Asserts the validation error captured during a curator action. */
+  @Then("the curator error should be {string}")
+  public void curatorErrorShouldBe(String expected) {
+    assertThat(errorMessage).isEqualTo(expected);
+  }
+
+  /** Asserts the total number of movies in the catalog. */
+  @Then("the catalog size should be {int}")
+  public void catalogSizeShouldBe(int expected) {
+    assertThat(movies).hasSize(expected);
+  }
+
+  private void syncMovies(MovieCatalog catalog) {
+    movies.clear();
+    movies.addAll(catalog.newestFirst(Integer.MAX_VALUE));
   }
 }

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Add new Movie - Rotten Potatoes</title>
+</head>
+<body>
+  <header>
+    <h1>Add new Movie</h1>
+  </header>
+
+  <main>
+    <form th:action="@{/movies}" th:object="${movieForm}" method="post">
+      <div>
+        <label for="title">Title:</label>
+        <input id="title" type="text" th:field="*{title}">
+        <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</span>
+      </div>
+
+      <div>
+        <label for="rating">Rating:</label>
+        <select id="rating" th:field="*{rating}">
+          <option value="">-- Choose rating --</option>
+          <option th:each="r : ${ratings}"
+                  th:value="${r.name()}"
+                  th:text="${r.label()}">G</option>
+        </select>
+        <span th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}">Rating error</span>
+      </div>
+
+      <div>
+        <label for="releaseYear">Year:</label>
+        <input id="releaseYear" type="number" th:field="*{releaseYear}">
+        <span th:if="${#fields.hasErrors('releaseYear')}" th:errors="*{releaseYear}">Year error</span>
+      </div>
+
+      <div>
+        <label for="description">Description:</label>
+        <textarea id="description" rows="4" cols="40" th:field="*{description}"></textarea>
+      </div>
+
+      <div>
+        <button type="submit">Save</button>
+        <a th:href="@{/movies}">Cancel</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

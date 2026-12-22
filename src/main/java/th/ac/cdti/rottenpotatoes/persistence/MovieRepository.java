@@ -9,4 +9,13 @@ public interface MovieRepository extends JpaRepository<MovieEntity, Long> {
 
   /** Finds all movies with the given rating. */
   List<MovieEntity> findByRating(Rating rating);
+
+  /** Finds all movies ordered alphabetically by title. */
+  List<MovieEntity> findAllByOrderByTitleAsc();
+
+  /** Finds all movies with the given rating ordered alphabetically by title. */
+  List<MovieEntity> findByRatingOrderByTitleAsc(Rating rating);
+
+  /** Finds movies whose title contains {@code titlePart} (case-insensitive), sorted by title. */
+  List<MovieEntity> findByTitleContainingIgnoreCaseOrderByTitleAsc(String titlePart);
 }
