@@ -1,7 +1,9 @@
 package th.ac.cdti.rottenpotatoes.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import jakarta.persistence.PersistenceException;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,5 +70,18 @@ class MoviePersistenceTest {
         .createQuery("select count(r) from ReviewEntity r", Long.class)
         .getSingleResult();
     assertThat(count).isZero();
+  }
+
+  @Test
+  void duplicateReviewBySameEmailIsRejected() {
+    MovieEntity alien =
+        new MovieEntity(new Movie("Alien", Rating.R, "", LocalDate.of(1979, 5, 25)));
+    alien.addReview(new ReviewEntity(new Moviegoer("Alice", "alice@example.com"), 5, "Great!"));
+    alien.addReview(new ReviewEntity(new Moviegoer("Alice", "alice@example.com"), 4, "Again."));
+
+    assertThatThrownBy(() -> {
+      movies.save(alien);
+      em.flush();
+    }).isInstanceOf(PersistenceException.class);
   }
 }
