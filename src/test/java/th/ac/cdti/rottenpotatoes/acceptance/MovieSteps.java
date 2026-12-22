@@ -170,6 +170,65 @@ public class MovieSteps {
     assertThat(movies).hasSize(expected);
   }
 
+  /** Records an existing review by a moviegoer for a movie. */
+  @Given(
+      "moviegoer {string} with email {string} has already reviewed {string} "
+          + "with score {int} and comment {string}")
+  public void moviegoerAlreadyReviewed(
+      String name, String email, String title, int score, String comment) {
+    Movie movie = new MovieCatalog(movies).findByTitle(title).orElseThrow();
+    pendingReviews.add(new Review(movie, new Moviegoer(name, email), score, comment));
+  }
+
+  /** Posts a review as a moviegoer and captures any rejection message. */
+  @When(
+      "moviegoer {string} with email {string} posts a score {int} review {string} for {string}")
+  public void moviegoerPostsReview(
+      String name, String email, int score, String comment, String title) {
+    MovieCatalog catalog = new MovieCatalog(movies);
+    pendingReviews.forEach(catalog::addReview);
+    Movie movie = catalog.findByTitle(title).orElseThrow();
+    try {
+      Review review = new Review(movie, new Moviegoer(name, email), score, comment);
+      catalog.addReview(review);
+      pendingReviews.add(review);
+      errorMessage = "";
+    } catch (IllegalArgumentException ex) {
+      errorMessage = ex.getMessage();
+    }
+  }
+
+  /** Asserts that at least one review was saved for the given movie. */
+  @Then("the review is saved for {string}")
+  public void reviewIsSavedFor(String title) {
+    assertThat(errorMessage).isEmpty();
+    MovieCatalog catalog = new MovieCatalog(movies);
+    pendingReviews.forEach(catalog::addReview);
+    assertThat(catalog.reviewsFor(title)).isNotEmpty();
+  }
+
+  /** Asserts the movie's average potato score. */
+  @Then("{string} has average score {double}")
+  public void movieHasAverageScore(String title, double expected) {
+    MovieCatalog catalog = new MovieCatalog(movies);
+    pendingReviews.forEach(catalog::addReview);
+    assertThat(catalog.averageScore(title)).hasValue(expected);
+  }
+
+  /** Asserts the review rejection error message. */
+  @Then("the review is rejected with message {string}")
+  public void reviewIsRejectedWithMessage(String expected) {
+    assertThat(errorMessage).isEqualTo(expected);
+  }
+
+  /** Asserts how many reviews are stored for the given movie. */
+  @Then("{string} still has {int} review")
+  public void movieStillHasReviewCount(String title, int expected) {
+    MovieCatalog catalog = new MovieCatalog(movies);
+    pendingReviews.forEach(catalog::addReview);
+    assertThat(catalog.reviewsFor(title)).hasSize(expected);
+  }
+
   private void syncMovies(MovieCatalog catalog) {
     movies.clear();
     movies.addAll(catalog.newestFirst(Integer.MAX_VALUE));

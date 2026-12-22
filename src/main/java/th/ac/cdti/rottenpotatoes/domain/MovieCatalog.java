@@ -74,8 +74,14 @@ public final class MovieCatalog {
         .findFirst();
   }
 
-  /** Adds a review to the catalog. */
+  /** Adds a review to the catalog, rejecting duplicate reviews by the same email per movie. */
   public void addReview(Review review) {
+    boolean alreadyReviewed = reviews.stream()
+        .anyMatch(existing -> existing.movie().title().equalsIgnoreCase(review.movie().title())
+            && existing.author().email().equalsIgnoreCase(review.author().email()));
+    if (alreadyReviewed) {
+      throw new IllegalArgumentException("You have already reviewed this movie");
+    }
     reviews.add(review);
   }
 
