@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Rotten Potatoes - Movies</title>
+</head>
+<body>
+  <header>
+    <h1>Rotten Potatoes</h1>
+    <nav>
+      <a th:href="@{/movies}">Show all</a> |
+      <a th:href="@{/movies/new}">+ Add new movie</a> |
+      <a href="/swagger-ui/index.html">API Docs</a>
+    </nav>
+  </header>
+
+  <main>
+    <p th:if="${notice != null}" role="status" th:text="${notice}">Movie saved!</p>
+
+    <section>
+      <form method="get" action="/movies">
+        <label for="rating">Rating:</label>
+        <select id="rating" name="rating">
+          <option value="" th:selected="${selectedRating == null}">All ratings</option>
+          <option th:each="r : ${ratings}"
+                  th:value="${r.name()}"
+                  th:text="${r.label()}"
+                  th:selected="${r == selectedRating}">G</option>
+        </select>
+        <button type="submit">Filter</button>
+      </form>
+
+      <form method="get" action="/movies">
+        <label for="q">Search:</label>
+        <input id="q" type="text" name="q" th:value="${query}" placeholder="Movie title">
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <p th:if="${#lists.isEmpty(movies)}" th:text="${emptyMessage}">No movies in the catalog yet</p>
+
+    <table th:unless="${#lists.isEmpty(movies)}">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Rating</th>
+          <th>Year</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="item : ${movies}">
+          <td>
+            <a th:href="@{/movies/{id}(id=${item.id})}" th:text="${item.movie.title}">Title</a>
+          </td>
+          <td th:text="${item.movie.rating.label()}">G</td>
+          <td th:text="${item.movie.releaseDate.year}">1992</td>
+          <td>
+            <a th:href="@{/movies/{id}/edit(id=${item.id})}">Edit</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

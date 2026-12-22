@@ -14,10 +14,13 @@
 
 ## Board
 
-Project board (GitHub Projects): https://github.com/users/memomml/projects/1 · Iteration ปัจจุบัน: **It-0**
+Project board (GitHub Projects): https://github.com/users/memomml/projects/1 · Iteration ปัจจุบัน: **It-1**
 Stage: Icebox → Backlog → Started → Finished → Delivered → Accepted
 
-Velocity It-0: **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่าน PR #7)
+- **Velocity It-0:** **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่าน PR #7)
+- **สถานะ It-1:**
+  - **#5** `Curator adds or edits a movie` (`points:3`) — `Fujimoto301` (`Delivered`, PR `#24`)
+  - **#4** `Post a movie review and score` (`points:3`) — `Kong19565` (`Backlog`)
 
 ## สรุปงาน Iteration 0
 
@@ -47,7 +50,8 @@ Velocity It-0: **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่
 - Backlog รอบสอง (#8–#15): `docs/ai/backlog-prompt-2.md`, `docs/ai/backlog-draft-2.md` ตรวจใน `docs/ai/backlog-review.md` หัวข้อ 5
 - Story ที่ผู้ช่วยร่างมีบรรทัด `Drafted by: assistant` ใน Issue
 - โครงตารางความเสี่ยงและหัวข้อ README ผู้ช่วยเสนอ ทีมเลือกและแก้เอง
-- step definitions, class โดเมน และ test สมาชิกเขียนเองทั้งหมด (ผู้ช่วยไม่ร่างโค้ด)
+- step definitions, class โดเมน และ test ใน It-0 สมาชิกเขียนเองทั้งหมด (ผู้ช่วยไม่ร่างโค้ด)
+- **Iteration 1 (Story #5):** ใช้ผู้ช่วย AI **จัดลำดับขั้นตอนการทำงานให้** (วางลำดับการต่อยอด Story #5 บนฐาน PR #23, การทดสอบ และการอัปเดตเอกสาร) และช่วยร่างโครงโค้ด Story #5, Thymeleaf templates, REST API/Swagger UI และชุดทดสอบ โดยบันทึกทั้งหมดใน `docs/AI_LOG.md` และตรวจยืนยันด้วย `mvnw -B verify` + live H2 smoke test ก่อนอัปเดต PR #24
 
 ## อ้างอิง
 
@@ -64,6 +68,35 @@ Velocity It-0: **6 points** (Accepted #1, #2, #3 ข้อละ 2 points ผ่
 3. **Environment & Secrets:** มี `compose.yaml` (PostgreSQL 17) และ `.env.example` สำหรับตั้งค่าบนเครื่องใหม่ และต้องไม่ commit ไฟล์ `.env` (อยู่ใน `.gitignore`)
 4. **Quality Gates:** `./mvnw -B verify` เขียวทั้งบนเครื่องและ GitHub Actions CI (รวม Testcontainers PostgreSQL, JaCoCo coverage ≥ 60%, และ 0 Checkstyle violations บนไฟล์ที่เพิ่ม/แก้ไข)
 5. **Code Review:** เปิด Pull Request จาก branch ต่อ story และได้รับการ review/approve จากสมาชิกในทีมอย่างน้อย 1 คนก่อน merge เข้า `main`
+
+**Checklist 9 ข้อ (Slide #49 — *story ที่ครบทุกช่องจึงย้ายไป Accepted ได้*):**
+
+- [x] scenario happy, sad เขียว (`#1`, `#2`, `#3`, `#5` ผ่านใน Cucumber; `#4` รอเพื่อนทำต่อ)
+- [x] มี test ใหม่ (JPA/Flyway repository tests จาก PR `#23`, `MovieServiceTest`, `CatalogPagesTest`, `CatalogApiTest`, `PostgresContainerTest`)
+- [x] CI เขียว (GitHub Actions รัน `./mvnw -B verify`)
+- [x] coverage ผ่าน gate (JaCoCo LINE ≥ 60% แบบ `haltOnFailure=true`)
+- [x] เปิดเผยการใช้ AI (บันทึกในหัวข้อ `การใช้ AI` และ `docs/AI_LOG.md`)
+- [ ] Product Owner ยอมรับ (รอ PO ตรวจรับงานรอบ It-1 ก่อนย้ายไป `Accepted`)
+- [ ] ผู้อื่น review (รอเพื่อนในทีม review & Approve PR `#24`)
+- [x] บอร์ดเป็นปัจจุบัน (ย้าย `#5` เป็น `Delivered` และคง `#4` ใน `Backlog`)
+- [x] รหัสผ่านใน `.env` (`.env` อยู่ใน `.gitignore`, มี `.env.example` และ `compose.yaml` อ่าน `${DB_PASSWORD}`)
+
+## เส้นทาง Web MVC และ REST API (Story #5)
+
+| ประเภท | Method & Path | หน้าที่ |
+|---|---|---|
+| Web MVC | `GET /` | Redirect ไปยัง `/movies` |
+| Web MVC | `GET /movies` (`?rating=`, `?q=`) | แสดงรายการ กรองตามเรตติ้ง และค้นหาตามชื่อหนัง |
+| Web MVC | `GET /movies/new` | ฟอร์มเพิ่มหนังใหม่ |
+| Web MVC | `POST /movies` | ตรวจสอบข้อมูลและบันทึกหนังใหม่ (validation error จะแสดงกลับที่ฟอร์ม) |
+| Web MVC | `GET /movies/{id}` | หน้ารายละเอียดหนัง (ส่วนรีวิวจะเพิ่มใน Story #4) |
+| Web MVC | `GET /movies/{id}/edit` | ฟอร์มแก้ไขหนังที่มีข้อมูลเดิม |
+| Web MVC | `POST /movies/{id}` | ตรวจสอบข้อมูลและอัปเดตหนัง |
+| REST API | `GET /api/movies` (`?rating=`, `?q=`) | คืนรายการหนังเป็น JSON |
+| REST API | `GET /api/movies/{id}` | คืนรายละเอียดหนัง 1 เรื่อง หรือ `404` Problem Details |
+| REST API | `POST /api/movies` | สร้างหนังใหม่ คืน `201 Created` พร้อม `Location` หรือ `400` |
+| REST API | `PUT /api/movies/{id}` | แก้ไขหนัง คืน `200 OK`, `400`, หรือ `404` |
+| OpenAPI | `GET /swagger-ui/index.html`, `/v3/api-docs` | เอกสาร API อัตโนมัติ (Springdoc OpenAPI) |
 
 ## วิธีรันจาก clone ใหม่ (Run from a clean clone)
 
@@ -111,10 +144,13 @@ compose.yaml                             PostgreSQL 17 สำหรับพั�
 docs/                                    intent, backlog review, lo-fi storyboards, AI logs
 pom.xml                                  ไฟล์ build: Java 25, Spring Boot 4.1.2, JPA, Flyway, JaCoCo, Checkstyle
 src/main/java/.../domain/                class โดเมน (Movie, MovieCatalog, Moviegoer, Review)
-src/main/java/.../persistence/           JPA entities (MovieEntity, ReviewEntity) และ MovieRepository
+src/main/java/.../persistence/           JPA entities (MovieEntity, ReviewEntity), StoredMovie, MovieRepository
+src/main/java/.../service/               MovieService และ MovieNotFoundException
+src/main/java/.../web/                   MoviesController, CatalogApiController, MovieForm, ApiExceptionHandler
 src/main/resources/db/migration/         Flyway SQL migrations (V1__create_movies.sql, V2__add_reviews.sql)
+src/main/resources/templates/movies/     Thymeleaf templates (index, new, edit, show)
 src/test/java/.../persistence/           @DataJpaTest (H2) และ PostgresContainerTest (PostgreSQL 17)
-src/test/resources/features/             Gherkin feature files (Cucumber BDD)
+src/test/resources/features/             Gherkin feature files (Cucumber BDD, รวม curator_movie_crud.feature)
 ```
 
 ## ที่มาของเครื่องมือ
@@ -128,6 +164,11 @@ Where the tools come from. ทุกรายการดาวน์โหล�
 | IntelliJ IDEA (free, unified since 2025.3) | JetBrains | jetbrains.com/idea |
 | Apache Maven 3.9.11 | Apache Software Foundation | `mvnw` downloads it from repo.maven.apache.org and checks the SHA-256 pinned in `.mvn/wrapper/maven-wrapper.properties` |
 | Spring Boot 4.1.2, JUnit 6.0.3, AssertJ 3.27.7, Mockito 5.23.0, JaCoCo 0.8.14, maven-checkstyle-plugin 3.6.0 | Spring team (Broadcom), JUnit, AssertJ, Mockito, EclEmma, Apache Maven, Checkstyle | Maven Central, versions from the Spring Boot BOM (`./mvnw dependency:tree`) |
+| Flyway & `flyway-database-postgresql` | Redgate Software | Maven Central (Spring Boot BOM) |
+| H2 Database Engine | H2 Group | Maven Central (Spring Boot BOM) — ใช้สำหรับ default dev/test |
+| PostgreSQL 17 (`postgres:17-alpine`) & PostgreSQL JDBC Driver | PostgreSQL Global Development Group | hub.docker.com/_/postgres และ Maven Central (Spring Boot BOM) |
+| Springdoc OpenAPI 3.2.0 (`springdoc-openapi-starter-webmvc-ui`) | Springdoc team | Maven Central (`org.springdoc`) |
+| Testcontainers (`testcontainers-junit-jupiter`, `testcontainers-postgresql`, `spring-boot-testcontainers`) | AtomicJar / Docker | Maven Central (Spring Boot BOM) |
 | GitHub Actions `actions/checkout@v7`, `actions/setup-java@v6`, `actions/upload-artifact@v7` | GitHub | github.com/actions |
 | Dev container `mcr.microsoft.com/devcontainers/java:25`; VS Code extensions Extension Pack for Java (Microsoft), Spring Boot Tools (VMware), Cucumber (Cucumber) | Microsoft, VMware, Cucumber | mcr.microsoft.com, marketplace.visualstudio.com |
 
