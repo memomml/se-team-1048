@@ -68,6 +68,9 @@ Stage: Icebox → Backlog → Started → Finished → Delivered → Accepted
 3. **Environment & Secrets:** มี `compose.yaml` (PostgreSQL 17) และ `.env.example` สำหรับตั้งค่าบนเครื่องใหม่ และต้องไม่ commit ไฟล์ `.env` (อยู่ใน `.gitignore`)
 4. **Quality Gates:** `./mvnw -B verify` เขียวทั้งบนเครื่องและ GitHub Actions CI (รวม Testcontainers PostgreSQL, JaCoCo coverage ≥ 60%, และ 0 Checkstyle violations บนไฟล์ที่เพิ่ม/แก้ไข)
 5. **Code Review:** เปิด Pull Request จาก branch ต่อ story และได้รับการ review/approve จากสมาชิกในทีมอย่างน้อย 1 คนก่อน merge เข้า `main`
+6. **เปิดเผยการใช้ AI (AI Disclosure):** บันทึกการใช้ AI ใน `docs/AI_LOG.md` / `docs/ai/` และสมาชิกในทีมตรวจรับผิดชอบทุกบรรทัดที่นำมาใช้จริง
+7. **Product Owner ยอมรับ:** ผลลัพธ์ตรงตาม acceptance criteria ใน Story และผ่านการยืนยัน/ตรวจรับจาก customer proxy แล้ว
+8. **อัปเดตบอร์ด:** ย้ายการ์ด Story บน [Project Board](https://github.com/users/memomml/projects/1) ให้ตรงสถานะจริง (Started → Finished → Delivered → Accepted)
 
 **Checklist 9 ข้อ (Slide #49 — *story ที่ครบทุกช่องจึงย้ายไป Accepted ได้*):**
 
@@ -77,7 +80,7 @@ Stage: Icebox → Backlog → Started → Finished → Delivered → Accepted
 - [x] coverage ผ่าน gate (JaCoCo LINE ≥ 60% แบบ `haltOnFailure=true`)
 - [x] เปิดเผยการใช้ AI (บันทึกในหัวข้อ `การใช้ AI` และ `docs/AI_LOG.md`)
 - [ ] Product Owner ยอมรับ (รอ PO ตรวจรับงานรอบ It-1 ก่อนย้ายไป `Accepted`)
-- [ ] ผู้อื่น review (รอเพื่อนในทีม review & Approve PR `#24`)
+- [x] ผู้อื่น review (PR `#23` ผ่าน review จาก `Kong19565` และ PR `#24` ผ่าน review จาก `memomml` แล้ว)
 - [x] บอร์ดเป็นปัจจุบัน (ย้าย `#5` เป็น `Delivered` และคง `#4` ใน `Backlog`)
 - [x] รหัสผ่านใน `.env` (`.env` อยู่ใน `.gitignore`, มี `.env.example` และ `compose.yaml` อ่าน `${DB_PASSWORD}`)
 
@@ -108,16 +111,35 @@ git clone https://github.com/memomml/se-team-1048.git
 cd se-team-1048
 cp .env.example .env
 
-# 2. รันฐานข้อมูล PostgreSQL 17 ด้วย Docker Compose
+# 2. รันฐานข้อมูล PostgreSQL 17 ด้วย Docker Compose (อ่านค่าจาก .env อัตโนมัติ)
 docker compose up -d
 
 # 3. Build, รัน test ทั้งหมด (รวม Flyway + JPA + Testcontainers), JaCoCo และ Checkstyle
 ./mvnw -B verify      # macOS / Linux
 mvnw.cmd -B verify    # Windows
+```
 
-# 4. รันแอป Spring Boot (เชื่อมต่อ PostgreSQL ตามค่าใน .env / application.properties)
-./mvnw spring-boot:run      # macOS / Linux
-mvnw.cmd spring-boot:run    # Windows
+**4. ส่งค่า `.env` ให้ Spring Boot แล้วรันแอป (เชื่อมต่อ PostgreSQL 17 แทน H2 ในหน่วยความจำ):**
+
+> Spring Boot ไม่อ่านไฟล์ `.env` เองโดยตรง ต้องโหลดเข้า environment variable ก่อนรัน `spring-boot:run` มิฉะนั้นแอปจะ fallback ไปใช้ H2 ในหน่วยความจำ
+
+- **macOS / Linux / Git Bash (`bash`):**
+
+```bash
+set -a
+source .env
+set +a
+./mvnw spring-boot:run
+```
+
+- **Windows (`PowerShell`):**
+
+```powershell
+Get-Content .env | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
+  $name, $value = $_ -split '=', 2
+  [Environment]::SetEnvironmentVariable($name.Trim(), $value.Trim(), 'Process')
+}
+.\mvnw.cmd spring-boot:run
 ```
 
 > หมายเหตุ: หากรัน `./mvnw -B verify` บนเครื่องที่ไม่มี Docker จะรัน unit/Cucumber/H2 `@DataJpaTest` ผ่านทั้งหมด และข้าม `PostgresContainerTest` อัตโนมัติ (`disabledWithoutDocker = true`) โดย GitHub Actions CI จะรัน `PostgresContainerTest` กับ PostgreSQL 17 จริงทุกครั้งที่ push/PR
