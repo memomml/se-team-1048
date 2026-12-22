@@ -63,4 +63,16 @@ class MovieCatalogTest {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> new Review(mib, new Moviegoer("A", "a@b.c"), 4, " "));
   }
+
+  @Test
+  void rejectsDuplicateReviewBySameEmailForSameMovie() {
+    MovieCatalog catalog = new MovieCatalog(List.of(aladdin));
+    catalog.addReview(
+        new Review(aladdin, new Moviegoer("Alice", "alice@example.com"), 5, "Great family film"));
+
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> catalog.addReview(
+            new Review(aladdin, new Moviegoer("Alice", "ALICE@example.com"), 4, "Second review")))
+        .withMessage("You have already reviewed this movie");
+  }
 }

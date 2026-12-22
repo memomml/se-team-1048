@@ -16,10 +16,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
+import th.ac.cdti.rottenpotatoes.domain.Moviegoer;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.MovieEntity;
 import th.ac.cdti.rottenpotatoes.persistence.MovieRepository;
+import th.ac.cdti.rottenpotatoes.persistence.ReviewEntity;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
+import th.ac.cdti.rottenpotatoes.persistence.StoredReview;
 
 /** Unit tests for {@link MovieService}. */
 @ExtendWith(MockitoExtension.class)
@@ -152,6 +155,43 @@ class MovieServiceTest {
     when(repository.findById(88L)).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> service.delete(88L))
+        .isInstanceOf(MovieNotFoundException.class);
+  }
+
+  @Test
+  void addReviewSavesReviewAndComputesAverage() {
+    MovieEntity existing = entityWithId(1L, sampleMovie("Aladdin", Rating.G, 1992));
+    when(repository.findById(1L)).thenReturn(Optional.of(existing));
+
+    StoredReview saved = service.addReview(
+        1L, new Moviegoer("Alice", "alice@example.com"), 5, "Great family film");
+
+    assertThat(saved.authorName()).isEqualTo("Alice");
+    assertThat(saved.potatoes()).isEqualTo(5);
+    assertThat(saved.comment()).isEqualTo("Great family film");
+    verify(repository).save(existing);
+    assertThat(service.averageScore(1L)).hasValue(5.0);
+    assertThat(service.reviewsFor(1L)).hasSize(1);
+  }
+
+  @Test
+  void addReviewRejectsDuplicateEmailCaseInsensitively() {
+    MovieEntity existing = entityWithId(1L, sampleMovie("Aladdin", Rating.G, 1992));
+    existing.addReview(new ReviewEntity(
+        new Moviegoer("Alice", "alice@example.com"), 5, "Great family film"));
+    when(repository.findById(1L)).thenReturn(Optional.of(existing));
+
+    assertThatThrownBy(() -> service.addReview(
+        1L, new Moviegoer("Alice", "ALICE@example.com"), 4, "Second review"))
+        .isInstanceOf(DuplicateReviewException.class)
+        .hasMessage("You have already reviewed this movie");
+  }
+
+  @Test
+  void reviewsForThrowsWhenMovieMissing() {
+    when(repository.findById(99L)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.reviewsFor(99L))
         .isInstanceOf(MovieNotFoundException.class);
   }
 }

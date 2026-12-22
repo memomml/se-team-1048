@@ -28,7 +28,48 @@
 
     <section>
       <h2>Reviews</h2>
-      <p>Community reviews UI will be added in Story #4.</p>
+      <p th:if="${averageScore != null}">
+        Average score: <strong th:text="${averageScore}">4.5</strong> / 5 potatoes
+      </p>
+      <p th:if="${#lists.isEmpty(reviews)}">No reviews yet</p>
+      <ul th:unless="${#lists.isEmpty(reviews)}">
+        <li th:each="r : ${reviews}">
+          <strong th:text="${r.authorName}">Alice</strong>
+          — <span th:text="${r.potatoes}">5</span>/5 potatoes:
+          <span th:text="${r.comment}">Great film!</span>
+        </li>
+      </ul>
+
+      <h3>Post a review</h3>
+      <p th:if="${reviewError != null}" role="alert" th:text="${reviewError}">
+        You have already reviewed this movie
+      </p>
+      <form th:action="@{/movies/{id}/reviews(id=${movie.id})}" th:object="${reviewForm}"
+            method="post">
+        <p>
+          <label for="authorName">Display name</label><br>
+          <input id="authorName" type="text" th:field="*{authorName}">
+          <span th:if="${#fields.hasErrors('authorName')}" th:errors="*{authorName}">error</span>
+        </p>
+        <p>
+          <label for="authorEmail">Email (never shown publicly)</label><br>
+          <input id="authorEmail" type="email" th:field="*{authorEmail}">
+          <span th:if="${#fields.hasErrors('authorEmail')}" th:errors="*{authorEmail}">error</span>
+        </p>
+        <p>
+          <label for="potatoes">Score (1-5 potatoes)</label><br>
+          <input id="potatoes" type="number" min="1" max="5" th:field="*{potatoes}">
+          <span th:if="${#fields.hasErrors('potatoes')}" th:errors="*{potatoes}">error</span>
+        </p>
+        <p>
+          <label for="comment">Comment</label><br>
+          <textarea id="comment" rows="3" th:field="*{comment}"></textarea>
+          <span th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}">error</span>
+        </p>
+        <p>
+          <button type="submit">Submit review</button>
+        </p>
+      </form>
     </section>
   </main>
 </body>
